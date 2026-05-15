@@ -1,0 +1,560 @@
+openapi: 3.0.3
+info:
+  title: Hotel Reservations API
+  version: 1.0.0
+  description: API REST para gestao de hospedes, quartos e ciclo de vida de reservas.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/guests:
+    post:
+      tags: [Guests]
+      summary: Criar hospede
+      operationId: createGuest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuestRequest'
+            example:
+              fullName: Carla Lima
+              document: "55544433322"
+              email: carla@example.com
+              phone: "+55-11-97777-3333"
+      responses:
+        "201":
+          description: Hospede criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "409":
+          $ref: '#/components/responses/Conflict'
+    get:
+      tags: [Guests]
+      summary: Listar hospedes
+      operationId: listGuests
+      responses:
+        "200":
+          description: Lista de hospedes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GuestResponse'
+  /api/guests/{id}:
+    get:
+      tags: [Guests]
+      summary: Buscar hospede por ID
+      operationId: getGuestById
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        "200":
+          description: Hospede encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestResponse'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Guests]
+      summary: Atualizar hospede
+      operationId: updateGuest
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuestRequest'
+      responses:
+        "200":
+          description: Hospede atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Guests]
+      summary: Remover hospede
+      operationId: deleteGuest
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        "204":
+          description: Hospede removido
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+  /api/rooms:
+    post:
+      tags: [Rooms]
+      summary: Criar quarto
+      operationId: createRoom
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomRequest'
+            example:
+              number: 401
+              type: SUITE
+              capacity: 4
+              pricePerNight: 650.00
+              status: ATIVO
+      responses:
+        "201":
+          description: Quarto criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "409":
+          $ref: '#/components/responses/Conflict'
+    get:
+      tags: [Rooms]
+      summary: Listar quartos
+      operationId: listRooms
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/RoomStatus'
+      responses:
+        "200":
+          description: Lista de quartos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoomResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+  /api/rooms/{id}:
+    get:
+      tags: [Rooms]
+      summary: Buscar quarto por ID
+      operationId: getRoomById
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        "200":
+          description: Quarto encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomResponse'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Rooms]
+      summary: Atualizar quarto
+      operationId: updateRoom
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomRequest'
+      responses:
+        "200":
+          description: Quarto atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Rooms]
+      summary: Desativar quarto
+      description: Soft delete; altera o status para INATIVO.
+      operationId: deactivateRoom
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        "204":
+          description: Quarto desativado
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/reservations:
+    post:
+      tags: [Reservations]
+      summary: Criar reserva
+      operationId: createReservation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationRequest'
+            example:
+              guestId: "22222222-2222-2222-2222-222222222222"
+              roomId: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+              checkinExpected: "2025-12-01"
+              checkoutExpected: "2025-12-04"
+              guestCount: 2
+      responses:
+        "201":
+          description: Reserva criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+    get:
+      tags: [Reservations]
+      summary: Listar reservas
+      operationId: listReservations
+      responses:
+        "200":
+          description: Lista de reservas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReservationResponse'
+  /api/reservations/{id}:
+    get:
+      tags: [Reservations]
+      summary: Buscar reserva por ID
+      operationId: getReservationById
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        "200":
+          description: Reserva encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+        "404":
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Reservations]
+      summary: Atualizar reserva
+      description: Atualiza hospede, quarto, datas e quantidade de hospedes somente enquanto a reserva esta CREATED.
+      operationId: updateReservation
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationRequest'
+            example:
+              guestId: "22222222-2222-2222-2222-222222222222"
+              roomId: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+              checkinExpected: "2025-12-01"
+              checkoutExpected: "2025-12-04"
+              guestCount: 2
+      responses:
+        "200":
+          description: Reserva atualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+  /api/reservations/{id}/checkin:
+    patch:
+      tags: [Reservations]
+      summary: Realizar check-in
+      operationId: checkInReservation
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        "200":
+          description: Check-in realizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+        "422":
+          $ref: '#/components/responses/UnprocessableEntity'
+  /api/reservations/{id}/checkout:
+    patch:
+      tags: [Reservations]
+      summary: Realizar check-out
+      operationId: checkOutReservation
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        "200":
+          description: Check-out realizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+  /api/reservations/{id}/cancel:
+    patch:
+      tags: [Reservations]
+      summary: Cancelar reserva
+      operationId: cancelReservation
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        "200":
+          description: Reserva cancelada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        "409":
+          $ref: '#/components/responses/Conflict'
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    BadRequest:
+      description: Requisicao invalida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            timestamp: "2026-05-04T14:30:00Z"
+            status: 400
+            error: Bad Request
+            code: INVALID_DATE_RANGE
+            message: A data de check-out deve ser posterior a data de check-in.
+            path: /api/reservations
+    NotFound:
+      description: Entidade nao encontrada
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            timestamp: "2026-05-04T14:30:00Z"
+            status: 404
+            error: Not Found
+            code: ENTITY_NOT_FOUND
+            message: Reserva nao encontrada.
+            path: /api/reservations/invalid-id
+    Conflict:
+      description: Conflito de regra de negocio
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            timestamp: "2026-05-04T14:30:00Z"
+            status: 409
+            error: Conflict
+            code: ROOM_UNAVAILABLE
+            message: O quarto 101 nao esta disponivel no periodo solicitado.
+            path: /api/reservations
+    UnprocessableEntity:
+      description: Requisicao semanticamente invalida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            timestamp: "2026-05-04T14:30:00Z"
+            status: 422
+            error: Unprocessable Entity
+            code: CHECKIN_WINDOW_VIOLATION
+            message: O check-in so pode ser realizado no dia previsto para entrada.
+            path: /api/reservations/99999999-9999-9999-9999-999999999999/checkin
+  schemas:
+    GuestRequest:
+      type: object
+      required: [fullName, document, email]
+      properties:
+        fullName:
+          type: string
+          maxLength: 120
+        document:
+          type: string
+          maxLength: 30
+        email:
+          type: string
+          format: email
+          maxLength: 120
+        phone:
+          type: string
+          maxLength: 30
+    GuestResponse:
+      allOf:
+        - $ref: '#/components/schemas/GuestRequest'
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            createdAt:
+              type: string
+              format: date-time
+    RoomRequest:
+      type: object
+      required: [number, type, capacity, pricePerNight, status]
+      properties:
+        number:
+          type: integer
+          minimum: 1
+        type:
+          $ref: '#/components/schemas/RoomType'
+        capacity:
+          type: integer
+          minimum: 1
+        pricePerNight:
+          type: number
+          format: decimal
+          minimum: 0.01
+        status:
+          $ref: '#/components/schemas/RoomStatus'
+    RoomResponse:
+      allOf:
+        - $ref: '#/components/schemas/RoomRequest'
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+    ReservationRequest:
+      type: object
+      required: [guestId, roomId, checkinExpected, checkoutExpected, guestCount]
+      properties:
+        guestId:
+          type: string
+          format: uuid
+        roomId:
+          type: string
+          format: uuid
+        checkinExpected:
+          type: string
+          format: date
+        checkoutExpected:
+          type: string
+          format: date
+        guestCount:
+          type: integer
+          minimum: 1
+    ReservationResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        guestId:
+          type: string
+          format: uuid
+        guestName:
+          type: string
+        roomId:
+          type: string
+          format: uuid
+        roomNumber:
+          type: integer
+        roomType:
+          $ref: '#/components/schemas/RoomType'
+        checkinExpected:
+          type: string
+          format: date
+        checkoutExpected:
+          type: string
+          format: date
+        checkinAt:
+          type: string
+          format: date-time
+          nullable: true
+        checkoutAt:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          $ref: '#/components/schemas/ReservationStatus'
+        estimatedAmount:
+          type: number
+          format: decimal
+        finalAmount:
+          type: number
+          format: decimal
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ErrorResponse:
+      type: object
+      required: [timestamp, status, error, code, message, path]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        code:
+          type: string
+        message:
+          type: string
+        path:
+          type: string
+    RoomType:
+      type: string
+      enum: [STANDARD, DELUXE, SUITE]
+    RoomStatus:
+      type: string
+      enum: [ATIVO, INATIVO]
+    ReservationStatus:
+      type: string
+      enum: [CREATED, CHECKED_IN, CHECKED_OUT, CANCELED]
